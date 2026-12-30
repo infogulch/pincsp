@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PinCSP — Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <h1>PinCSP</h1>
+        <p class="subtitle">Enforce user-chosen Content-Security-Policy headers on matching URLs.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="exportBtn" class="btn btn-secondary">Export JSON</button>
+        <button type="button" id="importBtn" class="btn btn-secondary">Import JSON</button>
+        <input type="file" id="importInput" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <div class="notice notice-info">
+      <strong>Tip:</strong> If you're pinning scripts for tamper protection, get updated
+      <code>sha256</code> hashes from a trusted source (like a reviewed commit or build log) rather
+      than the live page.
+    </div>
+
+    <section class="card" aria-labelledby="formHeading">
+      <h2 id="formHeading">Add Policy</h2>
+      <form id="policyForm" novalidate>
+        <input type="hidden" id="editingId" value="">
+
+        <div class="field">
+          <label for="urlPattern">URL Pattern</label>
+          <input
+            type="text"
+            id="urlPattern"
+            name="url_pattern"
+            class="mono"
+            placeholder="https://example.com/*"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          >
+          <p class="help">
+            Use <code>https://host/*</code>, <code>https://host/path/*</code>,
+            <code>https://*.example.com/*</code>, or <code>http://localhost:8080/*</code>.
+            Site access is requested per host when saved (<code>&lt;all_urls&gt;</code> is never used;
+            port-specific patterns request host-wide permission in Chrome while enforcement stays port-specific).
+          </p>
+          <div id="patternHint" class="hint-warn hidden"></div>
+        </div>
+
+        <div class="field">
+          <label for="policyText">Content-Security-Policy</label>
+          <textarea
+            id="policyText"
+            name="policy"
+            class="mono"
+            rows="4"
+            placeholder="default-src 'none'; script-src 'sha256-...'; style-src 'sha256-...'; worker-src 'none'"
+            spellcheck="false"
+            required
+          ></textarea>
+          <div id="workerHint" class="hint-warn hidden">
+            Tip: Consider including <code>worker-src 'none'</code> in your policy to prevent
+            pages from registering new Service Workers.
+          </div>
+        </div>
+
+        <div class="field field-inline">
+          <label class="checkbox-label">
+            <input type="checkbox" id="enabledCheckbox" checked>
+            <span>Enabled (enforce immediately and clear existing Service Workers for matching origins)</span>
+          </label>
+        </div>
+
+        <div id="formError" class="alert alert-error hidden" role="alert"></div>
+        <div id="formSuccess" class="alert alert-success hidden" role="status"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="saveBtn" class="btn btn-primary">Save Policy</button>
+          <button type="button" id="cancelEditBtn" class="btn btn-secondary hidden">Cancel Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="listHeading">
+      <div class="section-header">
+        <h2 id="listHeading">Configured Policies</h2>
+        <span id="policyCount" class="count-pill">0</span>
+      </div>
+      <div id="policyList" class="policy-list"></div>
+    </section>
+
+    <p class="help">
+      Policies are stored locally in <code>chrome.storage.local</code> (never synced) and cannot be
+      read or modified by web pages.
+    </p>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

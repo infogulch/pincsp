@@ -1,0 +1,6 @@
+dist/
+node_modules/
+.scratch/
+*.crx
+*.pem
+.DS_Store
