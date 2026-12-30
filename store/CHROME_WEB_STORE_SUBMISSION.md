@@ -1,0 +1,65 @@
+# Chrome Web Store Submission for PinCSP
+
+## Store Listing
+
+- **Name:** PinCSP
+- **Category:** Privacy & Security
+- **Short description:**
+  > Pin Content-Security-Policy headers per site to lock down sensitive pages, pin script hashes, or harden apps missing a CSP.
+- **Detailed description:**
+  > PinCSP lets you pin a user-chosen Content-Security-Policy (CSP) header on specific URLs you configure.
+  >
+  > **Use cases**
+  > - Pin sensitive web UIs (approval consoles, admin panels, browser signing/wallet pages) to reviewed SHA-256 script and style hashes so a compromised server or CDN cannot silently swap in malicious JavaScript.
+  > - Harden legacy or third-party web apps that ship no CSP or an overly permissive CSP.
+  > - Detect server CSP drift with the per-tab status badge (`OK`, `SET`, `DIFF`, `!`).
+  > - Prototype strict hash-pinned CSPs locally using the built-in Hash Helper.
+  >
+  > **How PinCSP works**
+  > - Replaces (not appends to) the `Content-Security-Policy` response header on matching `main_frame` and `sub_frame` responses using `declarativeNetRequest`.
+  > - Requests host access strictly per configured pattern (`optional_host_permissions`, never `<all_urls>`) and revokes unused permissions on delete.
+  > - Stores policies strictly in `chrome.storage.local` (never synced); web pages cannot read or modify them.
+  > - Clears existing Service Workers for matching origins so a previously registered Service Worker cannot bypass CSP header rules.
+  > - Displays a tamper-proof per-tab badge (`OK` = enforced & matches server CSP; `SET` = enforced where server sent none; `DIFF` = enforced & replaced differing server CSP; `!` = not verified on this load, e.g. Service Worker or cache).
+  > - Includes a diagnostic Hash Helper in the popup showing computed hashes of `<script>` and inline `<style>` elements alongside your policy's allowed hashes.
+  >
+  > Zero runtime dependencies. Open source under the MIT license.
+
+## Single Purpose Description
+
+> Enforce user-configured Content-Security-Policy response headers on specific matching URLs and display per-tab enforcement verification and script/style hash diagnostics.
+
+## Permission Justifications
+
+- **`declarativeNetRequestWithHostAccess`**
+  > Required to install dynamic `modifyHeaders` (`operation: "set"`) rules that replace the `Content-Security-Policy` response header strictly on user-approved hosts. Used instead of `declarativeNetRequest` so the extension has zero global blocking capability.
+- **`optional_host_permissions` (`http://*/*`, `https://*/*`)**
+  > Allows requesting site access strictly for the specific origin or subdomain pattern entered by the user when adding or enabling a policy, rather than holding broad host permissions on install. Unused host permissions are automatically removed when policies are deleted.
+- **`storage`**
+  > Stores user-configured policy records strictly in `chrome.storage.local` (never `storage.sync`) and ephemeral per-tab badge verification state in `chrome.storage.session`.
+- **`browsingData`**
+  > Used exclusively with `{ origins: [matchedOrigin] }` and `{ serviceWorkers: true }` to remove pre-existing Service Workers on user-configured origins, because a Service Worker registered before a policy existed can serve cached/forged navigations that bypass `declarativeNetRequest` header rules. No history, cookies, passwords, or other browsing data are ever cleared.
+- **`webRequest`**
+  > Used strictly in non-blocking, read-only observation mode on user-approved hosts to verify that a live `main_frame` network fetch occurred (not served from HTTP cache or intercepted by a Service Worker) and to compare the server's original `Content-Security-Policy` header against the pinned policy for the per-tab badge (`OK`, `SET`, `DIFF`, `!`).
+- **`scripting`**
+  > Used on user-approved hosts for two narrow purposes: (1) stamping and checking an isolated-world token on verified top-level documents so child `<iframe>` navigations do not falsely invalidate the tab's badge while Service Worker / bfcache top-frame reloads still fail closed to `!`; and (2) powering the on-demand Hash Helper when the user opens the popup to inspect `<script>` and `<style>` elements on the active tab.
+- **`activeTab`**
+  > Allows the popup to read the active tab's URL when clicked by the user so PinCSP can detect when a configured policy's host permission is missing or was revoked and offer a one-click **Grant Access** button.
+
+## Data Usage Disclosure
+
+- **User data collected:** None (no data collection categories selected).
+- **Remote code:** No, I am not using remote code.
+- **Certified disclosures:**
+  - [x] I do not sell or transfer user data to third parties, outside of the approved use cases.
+  - [x] I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
+  - [x] I do not use or transfer user data to determine creditworthiness or for lending purposes.
+
+## Store Visual Assets
+
+Generated by `npm run store-assets` into `store/`:
+
+- `store/promo-440x280.png` — Small promo tile (440×280)
+- `store/screenshot-options.png` — Options page screenshot (1280×800)
+- `store/screenshot-popup.png` — Popup Hash Helper & status screenshot (1280×800)
+- `extension/icons/icon128.png` — Store icon (128×128)
